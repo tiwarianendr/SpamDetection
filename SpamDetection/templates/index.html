@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Signal — AI Spam Detection</title>
+<meta name="description" content="Scan SMS and email text for spam signals using a trained machine learning model.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="grid-overlay" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a href="#top" class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+          <path d="M12 2 3 6v6c0 5.2 3.8 9.4 9 10 5.2-.6 9-4.8 9-10V6l-9-4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M8.5 12.2 11 14.7l4.8-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      Signal
+    </a>
+    <nav class="nav-links">
+      <a href="#scanner">Scanner</a>
+      <a href="#how">How it works</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">Machine learning · TF‑IDF + Naive Bayes</p>
+      <h1>Every message<br>carries a signal.</h1>
+      <p class="hero-sub">
+        Paste an SMS or email below. Signal cleans the text, weighs its vocabulary
+        against thousands of known spam patterns, and tells you — instantly —
+        whether it's safe or a scam.
+      </p>
+    </div>
+  </section>
+
+  <!-- SCANNER -->
+  <section id="scanner" class="scanner-section">
+    <div class="scanner-card">
+
+      <div class="scanner-console">
+        <div class="console-bar">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="console-title">message_input.txt</span>
+        </div>
+
+        <div class="console-body">
+          <div class="scan-line" id="scanLine" aria-hidden="true"></div>
+          <textarea
+            id="messageInput"
+            placeholder="Paste your SMS or email text here…&#10;&#10;e.g. &quot;Congratulations! You've WON a $1000 gift card. Click here to claim now!&quot;"
+            maxlength="5000"
+            aria-label="Message to analyze"
+          ></textarea>
+        </div>
+
+        <div class="console-footer">
+          <span class="char-counter"><span id="charCount">0</span> / 5000</span>
+          <div class="console-actions">
+            <button id="clearBtn" class="btn btn-ghost" type="button">Clear</button>
+            <button id="checkBtn" class="btn btn-primary" type="button">
+              <span class="btn-label">Check message</span>
+              <svg class="btn-icon" viewBox="0 0 24 24" width="16" height="16" fill="none">
+                <path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULT -->
+      <div id="resultCard" class="result-card" hidden>
+        <div class="result-top">
+          <div id="resultBadge" class="result-badge">
+            <svg id="resultIcon" viewBox="0 0 24 24" width="22" height="22" fill="none"></svg>
+            <span id="resultLabel">—</span>
+          </div>
+          <div class="result-actions">
+            <button id="copyBtn" class="btn btn-ghost btn-sm" type="button">Copy result</button>
+          </div>
+        </div>
+
+        <div class="confidence-row">
+          <div class="confidence-gauge" aria-hidden="true">
+            <svg viewBox="0 0 120 70" width="120" height="70">
+              <path d="M10 65 A50 50 0 0 1 110 65" fill="none" stroke="var(--border)" stroke-width="10" stroke-linecap="round"/>
+              <path id="gaugeArc" d="M10 65 A50 50 0 0 1 110 65" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="157"/>
+            </svg>
+            <span id="confidenceValue" class="confidence-value">0%</span>
+          </div>
+          <div class="confidence-meta">
+            <p class="confidence-label">Model confidence</p>
+            <p class="confidence-breakdown">
+              Spam signal: <span id="spamProb">0%</span> · Not spam signal: <span id="hamProb">0%</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <p id="errorMsg" class="error-msg" hidden></p>
+
+      <!-- HISTORY -->
+      <div class="history-block">
+        <div class="history-head">
+          <h3>Recent checks</h3>
+          <button id="clearHistoryBtn" class="btn btn-link" type="button">Clear history</button>
+        </div>
+        <ul id="historyList" class="history-list">
+          <li class="history-empty">Nothing scanned yet — your recent results will appear here.</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how" class="how-section">
+    <h2>How it works</h2>
+    <p class="section-sub">Four steps happen between hitting "Check message" and seeing your result.</p>
+    <ol class="steps">
+      <li class="step">
+        <span class="step-index">01</span>
+        <h3>Clean</h3>
+        <p>Text is lowercased, stripped of punctuation and links, and reduced to meaningful words by removing stop words.</p>
+      </li>
+      <li class="step">
+        <span class="step-index">02</span>
+        <h3>Vectorize</h3>
+        <p>A TF‑IDF vectorizer turns the cleaned words into a numeric fingerprint of what makes the message distinctive.</p>
+      </li>
+      <li class="step">
+        <span class="step-index">03</span>
+        <h3>Classify</h3>
+        <p>A Multinomial Naive Bayes model — trained on thousands of labeled spam and ham messages — scores that fingerprint.</p>
+      </li>
+      <li class="step">
+        <span class="step-index">04</span>
+        <h3>Report</h3>
+        <p>You get a label, a confidence score, and a breakdown — in well under a second.</p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" class="about-section">
+    <div class="about-grid">
+      <div>
+        <h2>About Signal</h2>
+        <p>
+          Signal is a lightweight spam classifier built with scikit-learn.
+          It's trained on SMS-style messages spanning prize scams, phishing
+          links, loan offers, and everyday conversation, so it recognizes
+          the vocabulary that separates a scam from a text from a friend.
+        </p>
+        <p>
+          Nothing you scan is stored on a server — history lives only in
+          your browser's local storage, and you can clear it any time.
+        </p>
+      </div>
+      <dl class="stat-list">
+        <div class="stat">
+          <dt>Model</dt>
+          <dd>Multinomial Naive Bayes</dd>
+        </div>
+        <div class="stat">
+          <dt>Features</dt>
+          <dd>TF‑IDF, uni/bi-grams</dd>
+        </div>
+        <div class="stat">
+          <dt>Response time</dt>
+          <dd>&lt; 100ms typical</dd>
+        </div>
+        <div class="stat">
+          <dt>Data storage</dt>
+          <dd>Local to your browser</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+</main>
+
+<footer id="contact" class="footer">
+  <div class="footer-inner">
+    <div>
+      <a href="#top" class="brand brand-footer">Signal</a>
+      <p class="footer-tagline">An open-source spam detection demo built with Flask &amp; scikit-learn.</p>
+    </div>
+    <div class="footer-contact">
+      <p>Questions or feedback?</p>
+      <a href="mailto:hello@example.com">hello@example.com</a>
+    </div>
+  </div>
+  <p class="footer-fine">Built for demonstration purposes. Predictions are probabilistic and not guaranteed to be correct.</p>
+</footer>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
